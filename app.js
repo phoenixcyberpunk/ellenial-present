@@ -262,7 +262,8 @@ function footer() {
       h('p', null, tx('In this app: a simple visit counter')),
       h('p', null, h('a', { href: 'https://ellenial.app', text: tx('An Ellenial tool') }), ' · ',
         h('a', { href: 'https://github.com/phoenixcyberpunk/ellenial-present', text: tx('Source') }), ' · ',
-        h('a', { href: 'https://ellenial.app/thanks', text: tx('Thanks') }))),
+        h('a', { href: 'https://ellenial.app/thanks', text: tx('Thanks') }), ' · ',
+        h('a', { href: 'https://ellenial.app/' + (window.EllenialLang && window.EllenialLang.lang === 'sv' ? 'sv/' : '') + 'feedback?app=present', text: 'Feedback' }))),
     h('div', { class: 'ell-controls' },
       window.EllenialLang ? h('button', { class: 'chip-btn', type: 'button', lang: window.EllenialLang.other, 'aria-label': window.EllenialLang.otherAria, onclick: () => window.EllenialLang.set(window.EllenialLang.other) }, window.EllenialLang.otherLabel) : null,
       themeSwitch()));
