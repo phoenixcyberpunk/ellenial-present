@@ -48,6 +48,11 @@
     'black screen': 'svart skärm',
     'end': 'avsluta',
     'Theme': 'Tema',
+    'Settings': 'Inställningar',
+    'Done': 'Klar',
+    'Language': 'Språk',
+    'Auto follows your device.': 'Auto följer din enhet.',
+    'Saved on this device only.': 'Sparas bara på den här enheten.',
     'Auto': 'Auto',
     'Light': 'Ljust',
     'Dark': 'Mörkt',
@@ -94,7 +99,10 @@
     other: lang === 'sv' ? 'en' : 'sv',
     otherLabel: lang === 'sv' ? 'English' : 'Svenska',
     otherAria: lang === 'sv' ? 'Switch to English' : 'Byt till svenska',
-    set: function (l) { try { localStorage.setItem(KEY, l) } catch (e) {} location.reload() }
+    // What's saved on this device ('sv' | 'en'), or null when it follows the device ("Auto" in Settings).
+    saved: saved(),
+    set: function (l) { try { localStorage.setItem(KEY, l) } catch (e) {} location.reload() },
+    clear: function () { try { localStorage.removeItem(KEY) } catch (e) {} location.reload() }
   }
   window.tx = function (s) {
     if (lang === 'sv' && Object.prototype.hasOwnProperty.call(SV, s)) return SV[s]

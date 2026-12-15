@@ -34,3 +34,7 @@ Read this first in every session. Present is an Ellenial app: open a PowerPoint,
 ## Testing
 - Local server must send the same headers as `vercel.json` (CSP!). Playwright + Chrome (/usr/bin/google-chrome): open the test .pptx, PDF and three pictures, present, arrows, Esc, controls fade, Swedish, old .ppt message. Playwright's `wait_for_function` is blocked by the CSP (no eval): poll with `evaluate` instead.
 - To do on real devices: iPhone (incl. Low Power Mode) with AirPlay, iPad, Android Cast, Mac, Windows + K, a locked-down work laptop; Ellen's own PowerPoint that failed at home.
+
+## Same place for every control (Ellen, 8–15 Dec 2026; mock-up "Ellenial controls", approved)
+- Header = two rows: icon + "Ellenial" + Present (thin `line` under it); then ☰ (Settings) first, Back on the Ready screen, the "?" at the far right. The Ready screen's file name sits under the header. Shared `ellenial-settings.js` + `.css` (copy unchanged); `ellenial-help.css` draws the "?" outlined like ☰.
+- Settings sheet: Language (Auto / Svenska / English, start page only, because switching reloads; Auto = `EllenialLang.clear()`), then Theme. Nothing in the footer any more. Service worker present-v10.

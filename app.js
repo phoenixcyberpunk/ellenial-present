@@ -219,10 +219,6 @@ function flatArea() {
 
 /* ---------------- shared bits of the page ---------------- */
 
-function themeSwitch() {
-  if (!window.EllenialTheme) return null;
-  return window.EllenialTheme.control({ label: tx('Theme'), labels: { auto: tx('Auto'), light: tx('Light'), dark: tx('Dark') } });
-}
 
 const STEPS = () => [
   { title: tx('Choose your presentation'), text: tx('A PowerPoint, a PDF or pictures. It stays on your phone or computer. Nothing is uploaded.') },
@@ -242,8 +238,27 @@ function helpButton() {
   });
 }
 
-function topBar(left, withTheme = true) {
-  return h('header', { class: 'bar' }, left, h('div', { class: 'bar-right' }, withTheme ? themeSwitch() : null, helpButton()));
+// Two rows, the same in every Ellenial app (Ellen, 8–15 Dec 2026): icon, "Ellenial" and Present on top with a
+// thin line under it; then ☰ settings, Back where there is one, and the "?" at the far right.
+function topBar(back = null) {
+  return h('header', { class: 'app-head' },
+    h('div', { class: 'es-row1' }, brand()),
+    h('div', { class: 'es-row2' }, settingsButton(), back, h('span', { class: 'es-push' }), helpButton()));
+}
+
+// The shared Ellenial ☰ (ellenial-settings.js): language first, then theme. Changing the language reloads
+// the page (lang.js), so it's only offered on the start page, where no file is open.
+function settingsButton() {
+  if (!window.EllenialSettings) return null;
+  return window.EllenialSettings.button({ label: tx('Settings'), onclick: () => {
+    const L = window.EllenialLang;
+    window.EllenialSettings.open({
+      title: tx('Settings'), done: tx('Done'), close: tx('Close'), saved: tx('Saved on this device only.'),
+      lang: L && view === 'home' ? { label: tx('Language'), hint: tx('Auto follows your device.'),
+        get: () => L.saved || 'auto', set: (v) => { if (v === 'auto') L.clear(); else L.set(v); } } : null,
+      theme: { label: tx('Theme'), labels: { auto: tx('Auto'), light: tx('Light'), dark: tx('Dark') }, hint: tx('Auto follows your device.') }
+    });
+  } });
 }
 
 function brand() {
@@ -263,10 +278,7 @@ function footer() {
       h('p', null, h('a', { href: 'https://ellenial.app', text: tx('An Ellenial tool') }), ' · ',
         h('a', { href: 'https://github.com/phoenixcyberpunk/ellenial-present', text: tx('Source') }), ' · ',
         h('a', { href: 'https://ellenial.app/thanks', text: tx('Thanks') }), ' · ',
-        h('a', { href: 'https://ellenial.app/' + (window.EllenialLang && window.EllenialLang.lang === 'sv' ? 'sv/' : '') + 'feedback?app=present', text: 'Feedback' }))),
-    h('div', { class: 'ell-controls' },
-      window.EllenialLang ? h('button', { class: 'chip-btn', type: 'button', lang: window.EllenialLang.other, 'aria-label': window.EllenialLang.otherAria, onclick: () => window.EllenialLang.set(window.EllenialLang.other) }, window.EllenialLang.otherLabel) : null,
-      themeSwitch()));
+        h('a', { href: 'https://ellenial.app/' + (window.EllenialLang && window.EllenialLang.lang === 'sv' ? 'sv/' : '') + 'feedback?app=present', text: 'Feedback' }))));
 }
 
 /* ---------------- views ---------------- */
@@ -305,7 +317,7 @@ function renderHome() {
   });
 
   app.replaceChildren(h('div', { class: 'page home' },
-    topBar(brand(), false),
+    topBar(),
     h('div', { class: 'home-grid' },
       h('div', { class: 'home-main' },
         h('p', { class: 'lead', text: tx('Show your slides on any TV, without a cable, an account or PowerPoint.') }),
@@ -333,7 +345,7 @@ function renderHome() {
 function renderLoading(name) {
   view = 'loading';
   app.replaceChildren(h('div', { class: 'page' },
-    topBar(brand()),
+    topBar(),
     h('div', { class: 'loading', role: 'status' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('p', null, tx('Opening'), ' ', h('strong', { text: name }), '…'), h('p', { class: 'small muted', text: tx('Right here on this device. Nothing is uploaded.') }))));
 }
 
@@ -341,9 +353,8 @@ function renderReady() {
   view = 'ready';
   const preview = h('div', { class: 'preview', 'aria-label': tx('First slide') });
   app.replaceChildren(h('div', { class: 'page ready' },
-    topBar(h('div', { class: 'bar-left' },
-      h('button', { class: 'round', type: 'button', 'aria-label': tx('Choose another presentation'), onclick: () => { closeDoc(); renderHome(); } }, icon('back')),
-      h('div', { class: 'ready-title' }, h('span', { class: 'eyebrow', text: tx('Ready') }), h('h1', { text: doc.name }))), false),
+    topBar(h('button', { class: 'round', type: 'button', 'aria-label': tx('Choose another presentation'), onclick: () => { closeDoc(); renderHome(); } }, icon('back'))),
+    h('div', { class: 'ready-title' }, h('span', { class: 'eyebrow', text: tx('Ready') }), h('h1', { text: doc.name })),
     h('div', { class: 'ready-grid' },
       h('div', { class: 'ready-main' },
         preview,
