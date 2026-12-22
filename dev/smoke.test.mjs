@@ -177,8 +177,12 @@ test('the controls fade about two seconds after the last action', async () => {
   const controlsAreShown = () =>
     page.evaluate(() => document.getElementById('stage').classList.contains('show-ctl'));
 
-  assert.equal(await controlsAreShown(), true);
+  // The controls appear once the first slide is drawn, then fade by themselves.
+  await waitUntil(controlsAreShown, (shown) => shown === true, 'the controls to appear');
+  const shownAt = Date.now();
   await waitUntil(controlsAreShown, (shown) => shown === false, 'the controls to fade');
+  const visibleForMs = Date.now() - shownAt;
+  assert.ok(visibleForMs > 1500 && visibleForMs < 3500, `visible for ${visibleForMs} ms`);
 });
 
 test('pictures open in the order of their numbers, not the alphabet', async () => {

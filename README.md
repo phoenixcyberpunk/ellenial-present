@@ -20,6 +20,36 @@ Made for the moments when presenting is needlessly hard: a PowerPoint at home wi
 
 Serve the folder with any static server, for example `python3 -m http.server`, and open it. Test with `?lang=sv|en` and `?theme=light|dark` (not saved).
 
+To run it with the same security headers as the live site (recommended, because the Content-Security-Policy blocks things a plain server lets through): `node dev/server.mjs`, then open http://localhost:4173.
+
+## Find your way around
+
+| File | What it is |
+| --- | --- |
+| `app.js` | The whole app. It starts with a map of its eight sections and how the screens follow each other. |
+| `lang.js` | The Swedish texts, keyed by the English ones. |
+| `styles.css` | Present's own look. |
+| `sw.js` | Offline support. Bump `VERSION` in it whenever any file changes. |
+| `ellenial-*.js/.css`, `visit-counter.js` | Shared Ellenial files, copied unchanged between the apps. Change them in all apps or none. |
+| `vendor/` | Other people's libraries, unmodified. See `vendor/README.md`. |
+| `dev/` | Tools for checking changes. Not part of the live site. |
+
+## Check your changes
+
+The app has no build step. The `dev/` folder only holds tools that check your work, and needs Node.js and Google Chrome.
+
+```
+npm ci --prefix dev --ignore-scripts    # once: installs exact, pinned versions
+npm --prefix dev run check              # formatting + linter + browser smoke test
+npm --prefix dev run format             # lets Prettier fix the formatting for you
+```
+
+- **Formatting** (Prettier): one consistent layout, so nobody has to think about it. Settings in `.prettierrc.json`.
+- **Linter** (ESLint): catches mistakes such as unused variables and duplicate translation keys. Settings in `dev/eslint.config.mjs`.
+- **Smoke test** (`dev/smoke.test.mjs`): opens the real app in Chrome and does what a person does: opens a PDF, pictures and a PowerPoint file, moves between slides with keys and taps, ends. If it passes, the app still behaves the same.
+
+GitHub runs the same check on every pull request (`.github/workflows/check.yml`).
+
 ## Licence
 
 Code: AGPL-3.0 (see `LICENSE`). The Ellenial name and logo: see `TRADEMARK.md`. Vendored libraries: see `vendor/README.md`.

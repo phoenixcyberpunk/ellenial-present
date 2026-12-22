@@ -1,0 +1,2 @@
+# Keeps the checking tools and test files off the live site. They are only used while developing.
+dev

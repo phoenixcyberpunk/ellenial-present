@@ -32,9 +32,11 @@ Read this first in every session. Present is an Ellenial app: open a PowerPoint,
 - Header: small "Ellenial" eyebrow above "Present"; tab title "Present · Ellenial"; footer credit line "Drawn and designed by me, coded with the help of AI."
 
 ## Testing
+- **Automated (22 Dec 2026):** `npm ci --prefix dev --ignore-scripts`, then `npm --prefix dev run check` (Prettier, ESLint, and the Playwright smoke test in `dev/smoke.test.mjs`, 7 checks). Run it before and after every change. `dev/server.mjs` sends the headers from `vercel.json`. `dev/` is kept off the live site by `.vercelignore`.
+- **Code style (22 Dec 2026):** `app.js` was tidied for a human reader: full names instead of abbreviations, named constants at the top, one job per function, a comment where the reason isn't obvious. Keep new code in that style and let Prettier do the layout.
 - Local server must send the same headers as `vercel.json` (CSP!). Playwright + Chrome (/usr/bin/google-chrome): open the test .pptx, PDF and three pictures, present, arrows, Esc, controls fade, Swedish, old .ppt message. Playwright's `wait_for_function` is blocked by the CSP (no eval): poll with `evaluate` instead.
 - To do on real devices: iPhone (incl. Low Power Mode) with AirPlay, iPad, Android Cast, Mac, Windows + K, a locked-down work laptop; Ellen's own PowerPoint that failed at home.
 
 ## Same place for every control (Ellen, 8–15 Dec 2026; mock-up "Ellenial controls", approved)
 - Header = two rows: icon + "Ellenial" + Present (thin `line` under it); then ☰ (Settings) first, Back on the Ready screen, the "?" at the far right. The Ready screen's file name sits under the header. Shared `ellenial-settings.js` + `.css` (copy unchanged); `ellenial-help.css` draws the "?" outlined like ☰.
-- Settings sheet: Language (Auto / Svenska / English, start page only, because switching reloads; Auto = `EllenialLang.clear()`), then Theme. Nothing in the footer any more. Service worker present-v10.
+- Settings sheet: Language (Auto / Svenska / English, start page only, because switching reloads; Auto = `EllenialLang.clear()`), then Theme. Nothing in the footer any more. The service worker's version is `VERSION` in `sw.js`: bump it with every change.
