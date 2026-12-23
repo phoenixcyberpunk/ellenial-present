@@ -26,13 +26,17 @@ export default [
     },
   },
 
-  { files: ['app.js'], languageOptions: { sourceType: 'module', globals: globals.browser } },
+  {
+    // The app itself: five small files that import each other (see the top of app.js).
+    files: ['app.js', 'shared.js', 'open-files.js', 'screens.js', 'presenting.js'],
+    languageOptions: { sourceType: 'module', globals: globals.browser },
+  },
   { files: ['lang.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
   { files: ['sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
   { files: ['dev/**/*.mjs'], languageOptions: { sourceType: 'module', globals: globals.node } },
   {
     // The smoke test also contains small pieces of code that run inside the browser page.
     files: ['dev/smoke.test.mjs'],
-    languageOptions: { globals: { ...globals.node, window: 'readonly', document: 'readonly' } },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

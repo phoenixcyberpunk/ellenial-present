@@ -11,6 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { startServer } from './server.mjs';
@@ -218,4 +219,31 @@ test('"Choose another" on the Ready screen goes back to the start page', async (
   const state = await appState();
   assert.equal(state.view, 'home');
   assert.equal(state.slideCount, null);
+});
+
+test('a file dropped on the page is opened like a chosen one', async () => {
+  // Builds a drop the way a browser does, with a file whose ending Present can't open.
+  await page.evaluate(() => {
+    const dropped = new DataTransfer();
+    dropped.items.add(new File(['x'], 'old-deck.ppt'));
+    document.dispatchEvent(new DragEvent('drop', { dataTransfer: dropped, cancelable: true }));
+  });
+  const message = await waitUntil(
+    () => page.textContent('.note-error').catch(() => null),
+    (text) => Boolean(text),
+    'the error message',
+  );
+  assert.match(message, /old PowerPoint file/);
+});
+
+test('every file of the app is in the offline list in sw.js', async () => {
+  // Without this, a new file works online but is missing for phones that use Present offline.
+  const appFolder = new URL('..', import.meta.url);
+  const serviceWorker = await readFile(new URL('sw.js', appFolder), 'utf8');
+  const ownFiles = (await readdir(appFolder)).filter(
+    (name) => /\.(js|css|html|webmanifest)$/.test(name) && name !== 'sw.js',
+  );
+
+  const missing = ownFiles.filter((name) => !serviceWorker.includes(`'${name}'`));
+  assert.deepEqual(missing, [], 'add these to FILES in sw.js and bump VERSION');
 });

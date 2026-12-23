@@ -5,7 +5,7 @@ Read this first in every session. Present is an Ellenial app: open a PowerPoint,
 ## Infrastructure
 - **Code:** GitHub `phoenixcyberpunk/ellenial-present` (public, AGPL-3.0).
 - **Hosting:** Vercel team "The Ellenial Project" (`the-ellenial-project`), project `ellenial-present`, domain `present.ellenial.app`.
-- **Stack:** plain HTML/CSS/JS, no build, no backend, no database. `app.js` is an ES module; the readers are imported only when a file of that kind is opened.
+- **Stack:** plain HTML/CSS/JS, no build, no backend, no database. Five ES modules since 23 Dec 2026 (Ellen's yes: split by job, keep the guided comments): `app.js` (start; its header says where everything lives) → `screens.js` (Home, Loading, Ready, header, footer, `openFiles`, drag and drop) → `presenting.js` (stage, controls, taps, keys) and `open-files.js` (the PDF, picture and PowerPoint readers) → `shared.js` (`tx`, `h`, `icon`, `state`). Imports only go that way, never back: `presenting.js` is handed `renderReady` as `onEnded`. Shared values that change live on the `state` object in `shared.js`. The readers' libraries are imported only when a file of that kind is opened. A new file must go in `FILES` in `sw.js` (the smoke test fails otherwise).
 - **Libraries:** `vendor/pdfjs` (pdf.js 6.5.438) and `vendor/pptx-renderer` (@aiden0z/pptx-renderer 1.4.0), both Apache-2.0, see `vendor/README.md`.
 
 ## Decisions (9 Nov 2026)
@@ -32,8 +32,8 @@ Read this first in every session. Present is an Ellenial app: open a PowerPoint,
 - Header: small "Ellenial" eyebrow above "Present"; tab title "Present · Ellenial"; footer credit line "Drawn and designed by me, coded with the help of AI."
 
 ## Testing
-- **Automated (22 Dec 2026):** `npm ci --prefix dev --ignore-scripts`, then `npm --prefix dev run check` (Prettier, ESLint, and the Playwright smoke test in `dev/smoke.test.mjs`, 7 checks). Run it before and after every change. `dev/server.mjs` sends the headers from `vercel.json`. `dev/` is kept off the live site by `.vercelignore`.
-- **Code style (22 Dec 2026):** `app.js` was tidied for a human reader: full names instead of abbreviations, named constants at the top, one job per function, a comment where the reason isn't obvious. Keep new code in that style and let Prettier do the layout.
+- **Automated (22 Dec 2026):** `npm ci --prefix dev --ignore-scripts`, then `npm --prefix dev run check` (Prettier, ESLint, and the Playwright smoke test in `dev/smoke.test.mjs`, 9 checks). Run it before and after every change. `dev/server.mjs` sends the headers from `vercel.json`. `dev/` is kept off the live site by `.vercelignore`.
+- **Code style (22–23 Dec 2026, the template for Ellen's other repos):** the code was tidied for a human reader who doesn't code: files split by job with a header saying what's inside, full names instead of abbreviations, named constants at the top, one job per function, a comment where the reason isn't obvious. Keep new code in that style and let Prettier do the layout.
 - Local server must send the same headers as `vercel.json` (CSP!). Playwright + Chrome (/usr/bin/google-chrome): open the test .pptx, PDF and three pictures, present, arrows, Esc, controls fade, Swedish, old .ppt message. Playwright's `wait_for_function` is blocked by the CSP (no eval): poll with `evaluate` instead.
 - To do on real devices: iPhone (incl. Low Power Mode) with AirPlay, iPad, Android Cast, Mac, Windows + K, a locked-down work laptop; Ellen's own PowerPoint that failed at home.
 

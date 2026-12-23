@@ -2,12 +2,16 @@
    from this cache, so Present works on a venue's bad Wi-Fi. Files people open are never cached:
    they're read straight from the device and never pass through here.
    Bump VERSION whenever any file changes, so phones pick up the new one. */
-var VERSION = 'present-v12';
+var VERSION = 'present-v13';
 var FILES = [
   './',
   'index.html',
   'styles.css',
   'app.js',
+  'shared.js',
+  'open-files.js',
+  'screens.js',
+  'presenting.js',
   'lang.js',
   'visit-counter.js',
   'manifest.webmanifest',
