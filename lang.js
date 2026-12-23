@@ -15,7 +15,7 @@
     return /^(sv|nb|nn|no|da)\b/i.test(n) ? 'sv' : 'en'
   }
   var url = null
-  try { url = new URLSearchParams(location.search).get('lang') } catch (e) {}
+  try { url = new URLSearchParams(location.search).get('lang') } catch (e) { /* no ?lang= to read */ }
   var lang = url === 'sv' || url === 'en' ? url : saved() || fromPhone()
   document.documentElement.lang = lang
 
@@ -35,7 +35,6 @@
     'A PowerPoint, a PDF or pictures. It stays on your phone or computer. Nothing is uploaded.': 'En PowerPoint, en PDF eller bilder. Den stannar på din telefon eller dator. Inget laddas upp.',
     'Put it on the screen': 'Få upp den på skärmen',
     'Cable? You’re set. No cable: Screen Mirroring on iPhone, iPad and Mac, Cast or Smart View on Android, Windows + K on Windows.': 'Sladd? Då är du klar. Ingen sladd: Skärmdubblering på iPhone, iPad och Mac, Casta eller Smart View på Android, Windows + K på Windows.',
-    'Present': 'Present',
     'Tap right for next, left for back, or use the arrow keys or a clicker. Close the tab and it’s gone.': 'Tryck till höger för nästa, till vänster för tillbaka, eller använd piltangenterna eller en klicker. Stäng fliken så är den borta.',
     'Three steps, and your slides are on the big screen.': 'Tre steg, sen är dina bilder på den stora skärmen.',
     'Nothing is uploaded and nothing is saved. Your file is opened right here, on this device, and is gone when you close the tab.': 'Inget laddas upp och inget sparas. Din fil öppnas här, på den här enheten, och är borta när du stänger fliken.',
@@ -101,8 +100,8 @@
     otherAria: lang === 'sv' ? 'Switch to English' : 'Byt till svenska',
     // What's saved on this device ('sv' | 'en'), or null when it follows the device ("Auto" in Settings).
     saved: saved(),
-    set: function (l) { try { localStorage.setItem(KEY, l) } catch (e) {} location.reload() },
-    clear: function () { try { localStorage.removeItem(KEY) } catch (e) {} location.reload() }
+    set: function (l) { try { localStorage.setItem(KEY, l) } catch (e) { /* storage blocked: not saved */ } location.reload() },
+    clear: function () { try { localStorage.removeItem(KEY) } catch (e) { /* storage blocked */ } location.reload() }
   }
   window.tx = function (s) {
     if (lang === 'sv' && Object.prototype.hasOwnProperty.call(SV, s)) return SV[s]

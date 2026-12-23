@@ -1,0 +1,26 @@
+# Prettier formats Present's own code: app.js, sw.js and the dev/ folder.
+# Everything below is left exactly as it is, each for a reason.
+
+# Other people's code, kept byte-identical to the published versions (see vendor/README.md).
+vendor/
+
+# Shared Ellenial files, copied unchanged between the apps. Formatting them here would make
+# this copy differ from the others.
+ellenial-*.js
+ellenial-*.css
+visit-counter.js
+
+# Hand-formatted and easier to read that way.
+lang.js
+styles.css
+index.html
+vercel.json
+manifest.webmanifest
+*.md
+
+# Not code.
+fonts/
+icons/
+dev/fixtures/
+dev/package-lock.json
+LICENSE

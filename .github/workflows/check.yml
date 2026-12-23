@@ -1,0 +1,30 @@
+# Runs the same three checks as `npm --prefix dev run check` on every pull request and on main:
+# formatting, the linter, and the browser smoke test. See README.md, "Check your changes".
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only: this job never needs to change anything in the repo, and it uses no secrets.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to an exact commit (v6.0.3), so a changed tag can't swap in different code.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+
+      # Exact versions from the lockfile, and no install scripts (same rule as the other repos).
+      - name: Install the checking tools
+        run: npm ci --prefix dev --ignore-scripts
+
+      # Node and Google Chrome are already installed on GitHub's Ubuntu machines.
+      - name: Format, lint and smoke test
+        run: npm --prefix dev run check
